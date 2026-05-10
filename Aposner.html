@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html>
+  <head>
+      <meta charset="UTF-8">
+    <title>Adaptive Posner Task</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link>
+    <style>
+      body {
+        margin: 0;
+        background-color: #d9cece;
+        font-family: "Inter", sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }body {
+  margin: 0;
+  background-color: #d9cece;
+  font-family: "Inter", sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+div {
+  box-sizing: border-box;
+}
+span, input {
+  font-family: "Inter", sans-serif;
+  line-height: 1;
+}
+.selectorOption:hover {
+  cursor: pointer;
+  background-color: #cc2929;
+}
+.selectorOption:hover > span {
+  color: #f2e6e6 !important;
+}
+.selectorOption:first-child {
+  border-radius: 10px 10px 0 0;
+}
+.selectorOption:last-child {
+  border-radius: 0 0 10px 10px;
+}
+.selector:hover {
+  cursor: pointer;
+  background-color: #bfb6b6 !important;
+}
+.button:hover {
+  cursor: pointer;
+  background-color: #d9cece !important;
+}
+.button:hover > span {
+  color: #cc2929 !important;
+} 
+.button:hover > svg {
+  fill: #cc2929;
+}
+.primary-button {
+  display: flex;
+  background-color: #cc2929;
+  padding: 20px;
+  border-radius: 10px;
+  align-items: center;
+  gap: 20px;
+}
+.secondary-button {
+  display: flex;
+  background-color: #d9cece;
+  padding: 20px;
+  border-radius: 10px;
+  align-items: center;
+  gap: 20px;
+}
+.secondary-button span {
+  color: #403d3d;
+}
+.primary-button span {
+  color: #f2e6e6;
+}
+.history-item {
+  display: flex;
+  padding: 10px;
+  border-radius: 5px;
+  margin-bottom: 5px;
+}
+.history-item.correct {
+  background-color: rgba(0, 128, 0, 0.1);
+}
+.history-item.incorrect {
+  background-color: rgba(255, 0, 0, 0.1);
+  color: #cc2929;
+}
+#progressBar {
+  height: 10px;
+  background-color: #d9cece;
+  border-radius: 5px;
+  margin-top: 10px;
+}
+#progressFill {
+  height: 100%;
+  background-color: #cc2929;
+  border-radius: 5px;
+  width: 0%;
+  transition: width 0.3s;
+}
+#statsContainer {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.stat-box {
+  flex: 1;
+  min-width: 120px;
+  background-color: #d9cece;
+  border-radius: 10px;
+  padding: 15px;
+}
+#mainContent {
+  display: flex;
+  flex-direction: column;
+  margin: 40px auto;
+  background-color: #f2e6e6;
+  padding: 40px;
+  border-radius: 20px;
+  gap: 40px;
+  max-width: 800px;
+  width: calc(100% - 40px);
+  height: 800px; /* Increased height from 700px to 800px */
+  overflow-y: auto; /* Allow scrolling if content exceeds height */
+  position: relative; /* Enable absolute positioning for back buttons */
+}
+.mode-selector {
+  margin-bottom: 20px;
+  display: flex;
+  gap: 10px;
+}
+.mode-button {
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  background-color: #d9cece;
+  color: #403d3d;
+  font-weight: bold;
+  text-align: center;
+  flex: 1;
+}
+.mode-button.active {
+  background-color: #cc2929;
+  color: #f2e6e6;
+}
+.length-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.length-button {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #d9cece;
+  color: #403d3d;
+  font-weight: bold;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.length-button.active {
+  background-color: #cc2929;
+  color: #f2e6e6;
+}
+#manualModeControls {
+  margin-top: 20px;
+  padding: 20px;
+  background-color: #d9cece;
+  border-radius: 10px;
+}
+.extended-lengths {
+  margin-top: 10px;
+}
+.stimulus {
+  font-size: 36px;
+  font-weight: bold;
+}
+#feedbackMessage {
+  margin-top: 0px;
+  padding: 10px;
+  border-radius: 5px;
+  font-weight: bold;
+  text-align: center;
+  height: 28px; /* Reduced to pull buttons up */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+}
+.correct-feedback {
+  background-color: rgba(0, 128, 0, 0.1);
+  color: green;
+}
+.incorrect-feedback {
+  background-color: rgba(255, 0, 0, 0.1);
+  color: #cc2929;
+}
+/* Progress chart */
+#progressCanvas {
+  width: 100%;
+  height: 300px;
+  background: #d9cece;
+  border-radius: 10px;
+}
+/* Game screen containers - ensure consistent height */
+.game-screen {
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 50px; /* Increased gap from 40px to 50px for more spacing */
+}
+/* Button spacing for mobile */
+.response-buttons {
+  margin-top: -80px; /* Raise buttons a lot more */
+}
+/* Fixed grey content box styling */
+.content-box {
+  text-align: center;
+  padding: 25px;
+  background-color: #d9cece;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 250px; /* Increased height to accommodate longer text */
+  width: 100%; /* Fixed width */
+  box-sizing: border-box;
+}
+/* Special styling for rule screen content box */
+.rule-content-box {
+  text-align: center;
+  padding: 25px;
+  background-color: #d9cece;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 250px; /* Increased height to accommodate longer text */
+  width: 100%; /* Fixed width */
+  box-sizing: border-box;
+}
+/* Fixed back button positioning */
+.back-button-container {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+@media screen and (max-width: 500px) {
+  #mainContent {
+    margin: 20px auto;
+    padding: 20px;
+    height: 700px; /* Increased height from 600px to 700px for mobile */
+  }
+  .descriptionActions {
+    flex-direction: column !important;
+    align-self: stretch !important;
+  }
+  .primary-button {
+    align-self: stretch !important;
+  }
+  .response-buttons {
+    margin-top: -48px; /* Raise a lot more on mobile */
+  }
+}
+
+/* Modal popup styling */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  position: relative;
+  background: #f2e6e6;
+  border-radius: 12px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 1.5rem 1rem 1.5rem;
+  border-bottom: 1px solid #bfb6b6;
+  background: linear-gradient(135deg, #cc2929 0%, #a02020 100%);
+  color: #f2e6e6;
+  border-radius: 12px 12px 0 0;
+}
+
+.modal-header h3 {
+  color: #f2e6e6;
+  font-weight: 700;
+  margin: 0;
+}
+
+.modal-close-btn {
+  background: rgba(242, 230, 230, 0.2);
+  border: none;
+  color: #f2e6e6;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 0.375rem;
+  transition: all 0.2s ease;
+}
+
+.modal-close-btn:hover {
+  background-color: rgba(242, 230, 230, 0.3);
+  color: #f2e6e6;
+}
+
+.modal-body {
+  padding: 1.5rem;
+  color: #262424;
+}
+
+
+    
+    </style>
+  </head>
+  <body>
+    <div id="mainContent">
+      <span style="color:#cc2929;font-weight:700;">ADAPTIVE POSNER TASK</span>
+      
+      <!-- Description Screen -->
+      <div id="descriptionScreen" style="display:flex;flex-direction:column;gap:40px;">
+        <span style="max-width:600px;margin:-0.25em 0;line-height:1.5;color:#262424;">
+          This task trains your semantic long-term memory retrieval. You'll be presented with number pairs in various formats:
+          <br><br>
+          • Arabic numerals vs. written number words (7 vs. "seven")<br>
+          • Arabic numerals vs. Roman numerals (4 vs. IV)<br>
+          • Spelled numbers vs. Roman numerals ("six" vs. VI)
+          <br><br>
+          <strong>Each trial follows this sequence:</strong><br>
+          1. A rule is presented (you must press the spacebar to continue)<br>
+          2. A fixation cross appears for 500ms<br>
+          3. A number pair appears (respond while it's visible)<br>
+          4. The next trial begins with a new rule
+          <br><br>
+          <strong>These are two possible rules:</strong><br>
+          <br>
+          <strong>1. Physical Property Rule:</strong><br>
+          Judge whether the items share the same physical format.<br>
+          - Press "J" if both items have the same format (e.g., 7-9 are both Arabic numerals)<br>
+          - Press "F" if items have different formats (e.g., 7-"seven" are different formats)
+          <br><br>
+          <strong>2. Meaning Rule:</strong><br>
+          Judge whether the items share the same meaning.<br>
+          - Press "J" if both items represent the same number (e.g., 4-IV both mean four)<br>
+          - Press "F" if items represent different numbers (e.g., 4-V mean four and five)
+          <br><br>
+          <strong>Training Structure:</strong><br>
+          • Each session consists of 32 trials<br>
+          • Rules may change on each trial - you must pay attention to the rule<br>
+          • The task difficulty adapts based on your performance
+        </span>
+        
+        <div id="sessionInfo" style="background-color:#d9cece;padding:15px;border-radius:10px;">
+          <div style="color:#262424;font-weight:bold;margin-bottom:10px;">Training Progress:</div>
+          <div style="color:#262424;">Current difficulty level: <span id="lastCompletedLevel">1</span></div>
+          <div style="display:flex;gap:10px;margin-top:10px;">
+            <div id="resetLevel" class="secondary-button button" style="padding:10px;" onclick="resetLevelFunction()">
+              <span>Reset Difficulty Level</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mode-selector">
+          <div id="progressiveMode" class="mode-button active">Classic Mode</div>
+          <div id="comprehensiveMode" class="mode-button">Multi Mode</div>
+          <div id="manualMode" class="mode-button">Manual Mode</div>
+        </div>
+        
+        <div id="modeDescription" style="color:#262424;">
+          <strong>Classic Mode:</strong> Meaning vs Physical on numbers. Progressive difficulty.
+        </div>
+
+        <div style="margin-top:10px;color:#262424;display:flex;align-items:center;gap:10px;">
+          <span>Number range:</span>
+          <select id="numberRangeSelect" style="padding:6px 10px;border-radius:6px;border:1px solid #bfb6b6;background:#f2e6e6;color:#262424;">
+            <option value="10" selected>1–10</option>
+            <option value="20">1–20</option>
+          </select>
+        </div>
+        
+        <div id="numeralSelector" style="margin-top:20px;background:#d9cece;padding:15px;border-radius:10px;">
+          <div style="font-weight:bold;margin-bottom:12px;color:#262424;">
+            Numeral Systems
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;">
+
+            <label>
+              <input type="checkbox" class="numeralOption" value="western" checked>
+              Western Digits (1 2 3)
+            </label>
+
+            <label>
+              <input type="checkbox" class="numeralOption" value="english" checked>
+              English Words (one two three)
+            </label>
+
+            <label>
+              <input type="checkbox" class="numeralOption" value="french">
+              French Words (un deux trois)
+            </label>
+
+            <label>
+              <input type="checkbox" class="numeralOption" value="roman" checked>
+              Roman Numerals (I II III)
+            </label>
+
+            <label>
+              <input type="checkbox" class="numeralOption" value="arabicIndic">
+              Arabic-Indic (١ ٢ ٣)
+            </label>
+
+          </div>
+        </div>
+        
+        <div id="displaySettings" style="background-color:#d9cece;padding:15px;border-radius:10px;">
+          <div style="color:#262424;font-weight:bold;margin-bottom:10px;">Display Settings:</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <input type="checkbox" id="showErrorCounts" checked style="transform:scale(1.2);">
+            <label for="showErrorCounts" style="color:#262424;cursor:pointer;">Show error counts during training</label>
+          </div>
+        </div>
+        
+        <div id="manualModeControls" style="display:none;">
+          <div style="color:#262424;font-weight:bold;margin-bottom:10px;">Select difficulty level to practice:</div>
+          <div class="length-selector">
+            <div class="length-button" data-level="1">1</div>
+            <div class="length-button" data-level="2">2</div>
+            <div class="length-button" data-level="3">3</div>
+            <div class="length-button" data-level="4">4</div>
+            <div class="length-button" data-level="5">5</div>
+            <div class="length-button" data-level="6">6</div>
+            <div class="length-button" data-level="7">7</div>
+            <div class="length-button" data-level="8">8</div>
+            <div class="length-button" data-level="9">9</div>
+            <div class="length-button" data-level="10">10</div>
+          </div>
+          <div style="color:#262424;margin-top:20px;">
+            <div>Number of trials: <span id="trialsCount">32</span></div>
+          </div>
+        </div>
+        
+        <div class="descriptionActions" style="display:flex;gap:40px;align-self:flex-end;">
+          <div id="startTask" class="primary-button button">
+            <span>Start Training</span>
+            <svg style="min-width:16px;min-height:16px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#f2e6e6" viewBox="0 0 256 256"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128L87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"></path></svg>
+          </div>
+          <div id="viewProgress" class="secondary-button button">
+            <span>View Progress</span>
+          </div>
+        </div>  
+      </div>
+      
+      <!-- Task Screen -->
+      <div id="ruleScreen" class="game-screen" style="display:none;flex-direction:column;gap:40px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="color:#262424;">Difficulty level: <span id="currentLevel">1</span></span>
+          <span style="color:#262424;">Trial: <span id="currentTrial">1</span> / 32</span>
+        </div>
+        <div id="errorCountsDisplayRule" style="display:flex;justify-content:space-between;width:100%;margin-top:-8px;">
+          <div style="color:#262424;">Errors: <span id="currentErrorsRule">0</span>/3</div>
+          <div style="color:#262424;">Consecutive failures: <span id="currentConsecutiveFailuresRule">0</span>/3</div>
+        </div>
+        
+        <div class="rule-content-box">
+          <div id="currentRuleDisplay" style="color:#cc2929;font-size:28px;font-weight:bold;margin-bottom:15px;">
+            Physical Property Rule
+          </div>
+          <div id="ruleInstructions" style="color:#262424;margin-bottom:25px;font-size:16px;">
+            Press "J" if items have the same format, press "F" if they have different formats.
+          </div>
+          <div class="primary-button button" style="margin:0 auto;max-width:300px;text-align:center;justify-content:center;" id="continueButton">
+            <span>Press SPACEBAR to continue</span>
+          </div>
+        </div>
+        
+        <div class="back-button-container">
+          <div id="backToHomeFromRule" class="secondary-button button" style="padding:10px 20px;">
+            <span>← Back to Home</span>
+          </div>
+        </div>
+      </div>
+      
+      <div id="fixationScreen" class="game-screen" style="display:none;flex-direction:column;gap:40px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="color:#262424;">Difficulty level: <span id="currentLevelFixation">1</span></span>
+          <span style="color:#262424;">Trial: <span id="currentTrialFixation">1</span> / 32</span>
+        </div>
+        <div id="errorCountsDisplayFixation" style="display:flex;justify-content:space-between;width:100%;margin-top:-8px;">
+          <div style="color:#262424;">Errors: <span id="currentErrorsFixation">0</span>/3</div>
+          <div style="color:#262424;">Consecutive failures: <span id="currentConsecutiveFailuresFixation">0</span>/3</div>
+        </div>
+        
+        <div class="content-box">
+          <div style="font-size:36px;font-weight:bold;color:#cc2929;">+</div>
+        </div>
+        
+        <div class="back-button-container">
+          <div id="backToHomeFromFixation" class="secondary-button button" style="padding:10px 20px;">
+            <span>← Back to Home</span>
+          </div>
+        </div>
+      </div>
+      
+      <div id="taskScreen" class="game-screen" style="display:none;flex-direction:column;gap:40px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="color:#262424;">Difficulty level: <span id="currentLevel2">1</span></span>
+          <span style="color:#262424;">Trial: <span id="currentTrialDisplay">1</span> / 32</span>
+        </div>
+        
+        <div id="errorCountsDisplay" style="display:flex;justify-content:space-between;width:100%;margin-top:-8px;">
+          <div style="color:#262424;">Errors: <span id="currentErrors">0</span>/3</div>
+          <div style="color:#262424;">Consecutive failures: <span id="currentConsecutiveFailures">0</span>/3</div>
+        </div>
+        
+        <div class="content-box">
+          <div class="stimulus" id="stimulusPair">7-9</div>
+        </div>
+        
+        <div style="position:relative;height:28px;margin-top:4px;">
+          <div id="feedbackMessage" style="display:none;"></div>
+        </div>
+        <div id="progressBar2">
+          <div id="progressFill2"></div>
+        </div>
+        
+        <div class="response-buttons" style="display:flex;justify-content:space-between;width:100%;">
+          <div id="differentButton" class="secondary-button button">
+            <span>Different (F)</span>
+          </div>
+          <div id="sameButton" class="primary-button button">
+            <span>Same (J)</span>
+          </div>
+        </div>
+        
+        <div class="back-button-container">
+          <div id="backToHomeFromTask" class="secondary-button button" style="padding:10px 20px;">
+            <span>← Back to Home</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Session Complete Screen -->
+      <div id="sessionCompleteScreen" style="display:none;flex-direction:column;gap:40px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="color:#cc2929;font-weight:700;">TRAINING SESSION COMPLETED</span>
+        </div>
+        
+        <div style="background-color:#d9cece;padding:20px;border-radius:10px;">
+          <div style="color:#262424;font-weight:bold;margin-bottom:10px;">Results:</div>
+          <div style="color:#262424;">Correct answers: <span id="sessionCorrectCount">0</span> / 32</div>
+          <div style="color:#262424;">Accuracy: <span id="sessionAccuracy">0%</span></div>
+          <div style="color:#262424;">Final level: <span id="sessionFinalLevel">1</span></div>
+        </div>
+        
+        <div style="display:flex;justify-content:space-between;width:100%;">
+          <div id="returnToMenu" class="secondary-button button" onclick="returnToMenuFunction()">
+            <span>Return to Menu</span>
+          </div>
+          <div id="startNewSession" class="primary-button button" onclick="startNewSessionFunction()">
+            <span>New Session</span>
+            <svg style="min-width:16px;min-height:16px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#f2e6e6" viewBox="0 0 256 256"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128L87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"></path></svg>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Score Screen -->
+      <div id="scoreScreen" style="display:none;flex-direction:column;gap:40px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="color:#cc2929;font-weight:700;">TRAINING COMPLETE</span>
+          <div style="display:flex;gap:20px;">
+            <div id="startNewTest" class="primary-button button" onclick="startNewTestFunction()">
+              <span>Return to Menu</span>
+              <svg style="min-width:16px;min-height:16px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#f2e6e6" viewBox="0 0 256 256"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128L87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"></path></svg>
+            </div>
+          </div>
+        </div>
+        
+        <div id="statsContainer">
+          <div class="stat-box">
+            <span style="color:#cc2929;font-size:12px;font-weight:700;">SESSION SUMMARY</span>
+            <div style="margin-top:10px;">
+              <span style="color:#262424;">Trials completed: <span>32</span></span>
+            </div>
+          </div>
+          
+          <div class="stat-box">
+            <span style="color:#cc2929;font-size:12px;font-weight:700;">ACCURACY</span>
+            <div style="margin-top:10px;">
+              <span id="accuracyRate" style="color:#262424;font-size:24px;font-weight:700;">0%</span>
+            </div>
+          </div>
+          
+          <div class="stat-box">
+            <span style="color:#cc2929;font-size:12px;font-weight:700;">FINAL LEVEL</span>
+            <div style="margin-top:10px;">
+              <span id="finalLevel" style="color:#262424;font-size:24px;font-weight:700;">0</span>
+            </div>
+          </div>
+        </div>
+        
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <span style="color:#cc2929;font-size:12px;font-weight:700;">HISTORY</span>
+          <div id="historyContainer" style="max-height:300px;overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <!-- Progress Screen -->
+      <div id="progressScreen" style="display:none;flex-direction:column;gap:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="color:#cc2929;font-weight:700;">PROGRESS OVER TIME</span>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div id="progressBackToMenu" class="secondary-button button"><span>Back to Menu</span></div>
+            <select id="progressModeFilter" style="padding:6px 10px;border-radius:6px;border:1px solid #bfb6b6;background:#f2e6e6;color:#262424;">
+              <option value="all" selected>All Modes</option>
+              <option value="classic">Classic</option>
+              <option value="multi">Multi</option>
+            </select>
+          </div>
+        </div>
+        <div style="background:#f2e6e6;border-radius:10px;padding:20px;">
+          <canvas id="progressCanvas" width="700" height="300"></canvas>
+          <div style="margin-top:10px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="display:inline-block;width:14px;height:3px;background:#cc2929;border-radius:2px;"></span>
+              <span style="color:#262424;">Final level (last session per day)</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="display:inline-block;width:14px;height:3px;background:#2d7a2d;border-radius:2px;"></span>
+              <span style="color:#262424;">Highest level (max per day)</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="display:inline-block;width:14px;height:3px;background:#1f4f8a;border-radius:2px;"></span>
+              <span style="color:#262424;">Lowest level (min per day)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Version Notice Modal -->
+    <div id="versionNoticeModal" class="modal hidden">
+      <div class="modal-overlay"></div>
+      <div class="modal-content" style="max-width: 600px;">
+        <div class="modal-header">
+          <h3 class="text-lg font-semibold">Important Notice: aPOSNER is No Longer Updated</h3>
+          <button id="closeVersionNotice" class="modal-close-btn">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div style="margin-bottom: 1.5rem;">
+            <p style="font-size: 1.1rem; margin-bottom: 1rem; color: #262424;">
+              This version of <strong>aPOSNER</strong> is old and will no longer be receiving updates.
+            </p>
+            <p style="font-size: 1.1rem; margin-bottom: 1rem; color: #262424;">
+              You can find the better version at <a href="https://neurevo.net" target="_blank" rel="noopener noreferrer" style="color: #cc2929; text-decoration: underline;">https://neurevo.net</a>
+            </p>
+            <p style="font-size: 1.1rem; margin-bottom: 1.5rem; color: #262424;">
+              Find out more by reading the studies at <a href="https://neurevo.net/studies" target="_blank" rel="noopener noreferrer" style="color: #cc2929; text-decoration: underline;">https://neurevo.net/studies</a>
+            </p>
+          </div>
+          
+          <div style="text-align: center;">
+            <a href="https://neurevo.net" target="_blank" rel="noopener noreferrer" class="primary-button button" style="text-decoration: none; display: inline-block;">
+              <span>Visit neurevo.net</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <script>const numberData = {
+  western:["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],
+  english:["one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"],
+  french:["un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf","vingt"],
+  roman:["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX"],
+  arabicIndic:["١","٢","٣","٤","٥","٦","٧","٨","٩","١٠","١١","١٢","١٣","١٤","١٥","١٦","١٧","١٨","١٩","٢٠"]
+};
+
+const semanticData = {
+  categorical:[["sparrow","bird"],["oak","tree"],["salmon","fish"],["violin","instrument"],["rose","flower"],["eagle","bird"],["maple","tree"],["tuna","fish"],["piano","instrument"],["tulip","flower"],["stone","bird"],["car","tree"],["book","fish"],["glass","instrument"],["shoe","flower"],["cloud","bird"],["lamp","tree"],["coin","fish"],["wire","instrument"],["brick","flower"]],
+  partWhole:[["petal","flower"],["wheel","car"],["page","book"],["leaf","tree"],["blade","knife"],["key","keyboard"],["wing","plane"],["seed","fruit"],["handle","door"],["toe","foot"],["river","desert"],["engine","wheel"],["sky","page"],["root","petal"],["mouse","wing"],["toe","hand"],["cloud","car"],["glass","book"],["stone","tree"],["water","fire"]],
+  functional:[["key","lock"],["pen","paper"],["needle","thread"],["brush","paint"],["plug","socket"],["charger","phone"],["hammer","nail"],["spoon","soup"],["glove","hand"],["umbrella","rain"],["key","cloud"],["pen","stone"],["needle","glass"],["brush","sand"],["plug","book"],["charger","shoe"],["hammer","leaf"],["spoon","wall"],["glove","tree"],["umbrella","piano"]],
+  colorProperty:[["grass","emerald"],["sky","ocean"],["lemon","sun"],["cherry","rose"],["coal","night"],["snow","paper"],["pumpkin","tiger"],["lavender","amethyst"],["sand","desert"],["chocolate","coffee"],["grass","coal"],["sky","chocolate"],["lemon","lavender"],["cherry","snow"],["coal","pumpkin"],["paper","ocean"],["tiger","emerald"],["amethyst","sand"],["desert","coffee"],["night","lemon"]],
+  antonyms:[["hot","cold"],["fast","slow"],["light","dark"],["up","down"],["empty","full"],["early","late"],["strong","weak"],["happy","sad"],["open","closed"],["near","far"],["hot","warm"],["fast","quick"],["light","bright"],["up","over"],["empty","hollow"],["early","soon"],["strong","solid"],["happy","glad"],["open","ajar"],["near","close"]],
+  actionObject:[["eat","food"],["read","book"],["write","letter"],["drink","water"],["throw","ball"],["cut","paper"],["drive","car"],["bake","bread"],["play","game"],["wash","dishes"],["eat","shoe"],["read","rain"],["write","sky"],["drink","stone"],["throw","cloud"],["cut","music"],["drive","tree"],["bake","glass"],["play","wall"],["wash","smoke"]]
+};
+
+const formatUsage = { western:0, english:0, french:0, roman:0, arabicIndic:0 };
+const levelTimes = { 1:1200, 2:1100, 3:1000, 4:900, 5:800, 6:700, 7:600, 8:500, 9:400, 10:300 };
+
+let currentLevel=1, currentRule=1, isProgressiveMode=true, modeType='classic', numberRange=10;
+let selectedLevel=1, trialCount=0, presentationTime=1200, currentPair=null;
+let totalCorrect=0, totalAttempts=0, errorCount=0, consecutiveFailures=0, timer=null, sessionHistory=[];
+let lastRecordedLevel=1, lastRecordedLevels={classic:1, multi:1}, trialTypes=[];
+let waitingForNextTrial=false, showErrorCounts=true, sessionLevelHigh=1, sessionLevelLow=1;
+let currentStimulusType='numbers', enabledNumeralSystems=['western','english','roman'];
+let currentSemanticCategory=null, nextUseSemantic=false, nextSemanticCategory=null;
+
+function initFromStorage() {
+  const saved = localStorage.getItem('posnerTaskData');
+  if (saved) {
+    const data = JSON.parse(saved);
+    if (data.lastRecordedLevels) {
+      lastRecordedLevels = { classic: data.lastRecordedLevels.classic||1, multi: data.lastRecordedLevels.multi||1 };
+    } else {
+      lastRecordedLevels = { classic: data.lastRecordedLevel||1, multi: data.lastRecordedLevel||1 };
+    }
+    showErrorCounts = data.showErrorCounts !== undefined ? data.showErrorCounts : true;
+  }
+  lastRecordedLevel = lastRecordedLevels[modeType];
+  document.getElementById('lastCompletedLevel').textContent = lastRecordedLevel;
+  document.getElementById('showErrorCounts').checked = showErrorCounts;
+}
+
+function saveToStorage() {
+  localStorage.setItem('posnerTaskData', JSON.stringify({lastRecordedLevels, showErrorCounts, lastRecordedLevel: lastRecordedLevels[modeType]}));
+}
+
+initFromStorage();
+
+function startNewTestFunction() { resetTest(); document.getElementById('scoreScreen').style.display='none'; document.getElementById('descriptionScreen').style.display='flex'; }
+function resetLevelFunction() { lastRecordedLevels[modeType]=1; lastRecordedLevel=1; document.getElementById('lastCompletedLevel').textContent=1; saveToStorage(); alert("Difficulty level reset to 1."); }
+function returnToMenuFunction() { document.getElementById('sessionCompleteScreen').style.display='none'; document.getElementById('descriptionScreen').style.display='flex'; }
+function startNewSessionFunction() { document.getElementById('sessionCompleteScreen').style.display='none'; trialCount=totalCorrect=errorCount=consecutiveFailures=0; presentationTime=levelTimes[currentLevel]; generateTrialTypes(); showNextRule(); }
+
+document.getElementById('progressiveMode').addEventListener('click', function() {
+  this.classList.add('active'); const comp=document.getElementById('comprehensiveMode'); if(comp) comp.classList.remove('active');
+  document.getElementById('manualMode').classList.remove('active'); document.getElementById('manualModeControls').style.display='none';
+  isProgressiveMode=true; modeType='classic'; document.getElementById('modeDescription').innerHTML='<strong>Classic Mode:</strong> Meaning vs Physical rule on numbers. Progressive difficulty.';
+  lastRecordedLevel=lastRecordedLevels[modeType]; document.getElementById('lastCompletedLevel').textContent=lastRecordedLevel; saveToStorage();
+});
+
+const compBtn = document.getElementById('comprehensiveMode');
+if (compBtn) {
+  compBtn.addEventListener('click', function() {
+    document.getElementById('progressiveMode').classList.remove('active'); this.classList.add('active');
+    document.getElementById('manualMode').classList.remove('active'); document.getElementById('manualModeControls').style.display='none';
+    isProgressiveMode=true; modeType='multi'; document.getElementById('modeDescription').innerHTML='<strong>Multi Mode:</strong> Includes numbers and semantic relationships. Progressive difficulty.';
+    lastRecordedLevel=lastRecordedLevels[modeType]; document.getElementById('lastCompletedLevel').textContent=lastRecordedLevel; saveToStorage();
+  });
+}
+
+const rangeSelect = document.getElementById('numberRangeSelect');
+if (rangeSelect) rangeSelect.addEventListener('change', function() { numberRange = parseInt(this.value) === 20 ? 20 : 10; });
+
+document.getElementById('manualMode').addEventListener('click', function() {
+  this.classList.add('active'); document.getElementById('progressiveMode').classList.remove('active'); if(compBtn) compBtn.classList.remove('active');
+  document.getElementById('manualModeControls').style.display='block'; isProgressiveMode=false;
+  document.getElementById('modeDescription').innerHTML='<strong>Manual Mode:</strong> Practice with a fixed difficulty level of your choice.';
+});
+
+const lvlBtns = document.querySelectorAll('.length-button');
+lvlBtns.forEach(b => b.addEventListener('click', function() { lvlBtns.forEach(x => x.classList.remove('active')); this.classList.add('active'); selectedLevel = parseInt(this.getAttribute('data-level')); }));
+document.querySelector('.length-button[data-level="1"]').classList.add('active');
+
+document.addEventListener('keydown', function(e) {
+  if (document.getElementById('ruleScreen').style.display !== 'none' && (e.key === ' ' || e.code === 'Space')) showFixationCross();
+  if (document.getElementById('taskScreen').style.display !== 'none') { if (e.key === 'f' || e.key === 'F') handleResponse(false); else if (e.key === 'j' || e.key === 'J') handleResponse(true); }
+});
+
+document.getElementById('startTask').addEventListener('click', function() {
+  document.getElementById('descriptionScreen').style.display='none'; trialCount=totalCorrect=errorCount=consecutiveFailures=0; generateTrialTypes();
+  currentLevel = isProgressiveMode ? lastRecordedLevel : selectedLevel; presentationTime = levelTimes[currentLevel];
+  sessionLevelHigh=currentLevel; sessionLevelLow=currentLevel; recordProgressForToday({final:currentLevel, high:sessionLevelHigh, low:sessionLevelLow}); showNextRule();
+});
+
+document.getElementById('continueButton').addEventListener('click', showFixationCross);
+document.getElementById('differentButton').addEventListener('click', () => handleResponse(false));
+document.getElementById('sameButton').addEventListener('click', () => handleResponse(true));
+document.getElementById('viewProgress').addEventListener('click', showProgressScreen);
+document.getElementById('progressBackToMenu').addEventListener('click', goBackToHome);
+document.getElementById('showErrorCounts').addEventListener('change', function() { showErrorCounts=this.checked; saveToStorage(); updateErrorCountsDisplay(); });
+document.getElementById('backToHomeFromRule').addEventListener('click', goBackToHome);
+document.getElementById('backToHomeFromTask').addEventListener('click', goBackToHome);
+document.getElementById('backToHomeFromFixation').addEventListener('click', goBackToHome);
+
+document.querySelectorAll('.numeralOption').forEach(opt => {
+  opt.addEventListener('change', () => {
+    enabledNumeralSystems = Array.from(document.querySelectorAll('.numeralOption:checked')).map(e => e.value);
+    if (enabledNumeralSystems.length < 2) { alert('Select at least 2 numeral systems.'); opt.checked=true; enabledNumeralSystems = Array.from(document.querySelectorAll('.numeralOption:checked')).map(e => e.value); }
+  });
+});
+
+function goBackToHome() { if(timer) { clearTimeout(timer); timer=null; } hideAllScreens(); document.getElementById('descriptionScreen').style.display='flex'; resetTest(); }
+
+function hideAllScreens() {['ruleScreen','fixationScreen','taskScreen','sessionCompleteScreen','scoreScreen','descriptionScreen','progressScreen'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.style.display='none';
+  });
+}
+
+function updateErrorCountsDisplay() {
+  const e=document.getElementById('errorCountsDisplay'), er=document.getElementById('errorCountsDisplayRule'), ef=document.getElementById('errorCountsDisplayFixation');
+  if(e) e.style.display = showErrorCounts ? 'flex' : 'none';
+  if(er) er.style.display = showErrorCounts ? 'flex' : 'none';
+  if(ef) ef.style.display = showErrorCounts ? 'flex' : 'none';
+}
+
+function resetTest() {
+  if(timer) { clearTimeout(timer); timer=null; }
+  trialCount=totalCorrect=totalAttempts=errorCount=consecutiveFailures=0;
+  for (let f in formatUsage) formatUsage[f] = 0;
+  document.getElementById('historyContainer').innerHTML=''; document.getElementById('feedbackMessage').style.display='none'; generateTrialTypes();
+}
+
+function generateTrialTypes() {
+  trialTypes =[]; for(let i=0; i<16; i++) { trialTypes.push(true); trialTypes.push(false); }
+  for(let i=trialTypes.length-1; i>0; i--) { const j=Math.floor(Math.random()*(i+1)); [trialTypes[i], trialTypes[j]]=[trialTypes[j], trialTypes[i]]; }
+}
+
+function getDynamicFormatCombinations() {
+  const c=[]; for(let i=0; i<enabledNumeralSystems.length; i++) {
+    for(let j=i+1; j<enabledNumeralSystems.length; j++) { c.push({ name: `${enabledNumeralSystems[i]}-${enabledNumeralSystems[j]}`, formats: [enabledNumeralSystems[i], enabledNumeralSystems[j]] }); }
+  } return c;
+}
+
+function selectRandomRule() {
+  nextUseSemantic = (modeType === 'multi' && Math.random() < 0.5);
+  if (nextUseSemantic) {
+    currentStimulusType='semantic'; const cats=Object.keys(semanticData); nextSemanticCategory=cats[Math.floor(Math.random()*cats.length)];
+    currentSemanticCategory=nextSemanticCategory; currentRule=2;
+  } else {
+    currentStimulusType='numbers'; currentSemanticCategory=null; nextSemanticCategory=null; currentRule=Math.random()<0.5 ? 1 : 2;
+  }
+  updateRule();
+}
+
+function updateRule() {
+  if (currentStimulusType === 'numbers' || modeType !== 'multi') {
+    if (currentRule===1) { document.getElementById('currentRuleDisplay').textContent="Physical Property Rule"; document.getElementById('ruleInstructions').textContent="Press 'J' if items have the same format, press 'F' if they have different formats."; }
+    else { document.getElementById('currentRuleDisplay').textContent="Meaning Rule"; document.getElementById('ruleInstructions').textContent="Press 'J' if items represent the same number, press 'F' if they represent different numbers."; }
+    return;
+  }
+  let title='', desc='';
+  switch (currentSemanticCategory) {
+    case 'categorical': title='Categorical'; desc="Judge specific–category relation. Press 'J' if related (e.g., sparrow–bird), 'F' otherwise."; break;
+    case 'partWhole': title='Part–Whole'; desc="Judge part–whole relation. Press 'J' if related (e.g., petal–flower), 'F' otherwise."; break;
+    case 'functional': title='Functional'; desc="Judge functional pairing. Press 'J' if items go together (e.g., key–lock), 'F' otherwise."; break;
+    case 'colorProperty': title='Color Property'; desc="Judge shared color. Press 'J' if they share color (e.g., grass–emerald), 'F' otherwise."; break;
+    case 'antonyms': title='Antonyms'; desc="Judge opposites. Press 'J' if opposites (e.g., hot–cold), 'F' otherwise."; break;
+    case 'actionObject': title='Action–Object'; desc="Judge action–object fit. Press 'J' if action applies to object (e.g., eat–food), 'F' otherwise."; break;
+    default: title='Semantic'; desc="Judge if items are semantically related. 'J' if related, 'F' otherwise.";
+  }
+  document.getElementById('currentRuleDisplay').textContent=title; document.getElementById('ruleInstructions').textContent=desc;
+}
+
+function showNextRule() {
+  waitingForNextTrial=false; selectRandomRule();
+  ['currentLevel','currentLevel2','currentLevelFixation'].forEach(id => document.getElementById(id).textContent=currentLevel);
+  ['currentTrial','currentTrialDisplay','currentTrialFixation'].forEach(id => document.getElementById(id).textContent=trialCount+1);
+  if (showErrorCounts) {
+    const e=document.getElementById('currentErrors').textContent, c=document.getElementById('currentConsecutiveFailures').textContent;
+    const ids=[['currentErrorsRule',e], ['currentConsecutiveFailuresRule',c],['currentErrorsFixation',e], ['currentConsecutiveFailuresFixation',c]];
+    ids.forEach(([id,val]) => { const el=document.getElementById(id); if(el) el.textContent=val; });
+  }
+  document.getElementById('ruleScreen').style.display='flex'; document.getElementById('fixationScreen').style.display='none'; document.getElementById('taskScreen').style.display='none';
+}
+
+function showFixationCross() {
+  document.getElementById('ruleScreen').style.display='none'; document.getElementById('fixationScreen').style.display='flex';
+  setTimeout(() => { document.getElementById('fixationScreen').style.display='none'; document.getElementById('taskScreen').style.display='flex'; updateErrorCountsDisplay(); generateStimulus(); }, 500);
+}
+
+function generateStimulus() {
+  const formatEntries = Object.entries(formatUsage).filter(([f]) => enabledNumeralSystems.includes(f)).sort((a,b) => a[1]-b[1]);
+  if (nextUseSemantic) {
+    currentRule=2; currentStimulusType='semantic'; currentSemanticCategory=nextSemanticCategory;
+    const arr=semanticData[currentSemanticCategory], isSame=trialTypes[trialCount];
+    const idx = Math.floor(Math.random()*10) + (isSame ? 0 : 10), pair=arr[idx];
+    currentPair = { item1:{value:pair[0], format:'semantic', index:idx}, item2:{value:pair[1], format:'semantic', index:idx}, sameFormat:false, sameMeaning:isSame };
+    updateRule();
+  } else {
+    currentStimulusType='numbers'; currentSemanticCategory=null;
+    const least = formatEntries[0][0], combos=getDynamicFormatCombinations().filter(c => c.formats.includes(least));
+    const combo = combos[Math.floor(Math.random()*combos.length)], isSame=trialTypes[trialCount];
+    if (currentRule===1) {
+      if (isSame) {
+        const f = combo.formats.includes(least) ? least : combo.formats[Math.floor(Math.random()*2)]; formatUsage[f]+=2;
+        const i1 = Math.floor(Math.random()*numberRange); let i2; do { i2 = Math.floor(Math.random()*numberRange); } while(i1===i2 && currentRule===2);
+        currentPair = { item1:{value:numberData[f][i1], format:f, index:i1}, item2:{value:numberData[f][i2], format:f, index:i2}, sameFormat:true, sameMeaning:i1===i2 };
+      } else {
+        const f1=combo.formats[0], f2=combo.formats[1]; formatUsage[f1]++; formatUsage[f2]++;
+        const i1=Math.floor(Math.random()*numberRange), i2=Math.floor(Math.random()*numberRange);
+        currentPair = { item1:{value:numberData[f1][i1], format:f1, index:i1}, item2:{value:numberData[f2][i2], format:f2, index:i2}, sameFormat:false, sameMeaning:i1===i2 };
+      }
+    } else {
+      if (isSame) {
+        const i=Math.floor(Math.random()*numberRange), f1=combo.formats[0], f2=combo.formats[1]; formatUsage[f1]++; formatUsage[f2]++;
+        currentPair = { item1:{value:numberData[f1][i], format:f1, index:i}, item2:{value:numberData[f2][i], format:f2, index:i}, sameFormat:false, sameMeaning:true };
+      } else {
+        const f1=formatEntries[0][0], f2=formatEntries[1][0]; formatUsage[f1]++; formatUsage[f2]++;
+        let i1=Math.floor(Math.random()*numberRange), i2; do { i2 = Math.floor(Math.random()*numberRange); } while(i1===i2);
+        currentPair = { item1:{value:numberData[f1][i1], format:f1, index:i1}, item2:{value:numberData[f2][i2], format:f2, index:i2}, sameFormat:f1===f2, sameMeaning:false };
+      }
+    }
+  }
+const formatSize = (item) => item.format === 'arabicIndic' ? `<span style="font-size: 1.5em; vertical-align: -10%;">${item.value}</span>` : item.value;
+  document.getElementById('stimulusPair').innerHTML = `${formatSize(currentPair.item1)}-${formatSize(currentPair.item2)}`;
+  document.getElementById('currentTrialDisplay').textContent = trialCount+1;
+  ['currentErrors','currentErrorsRule','currentErrorsFixation'].forEach(id => { const e=document.getElementById(id); if(e) e.textContent=errorCount; });
+  ['currentConsecutiveFailures','currentConsecutiveFailuresRule','currentConsecutiveFailuresFixation'].forEach(id => { const e=document.getElementById(id); if(e) e.textContent=consecutiveFailures; });
+  document.getElementById('progressFill2').style.width = `${(trialCount/32)*100}%`;
+  if (timer) clearTimeout(timer); timer = setTimeout(() => { document.getElementById('stimulusPair').textContent=''; handleResponse(null); }, presentationTime);
+}
+
+function handleResponse(res) {
+  if(waitingForNextTrial) return; waitingForNextTrial=true; if(timer) { clearTimeout(timer); timer=null; }
+  if(res===null) { errorCount++; consecutiveFailures++; totalAttempts++; addHistory(currentPair,false,res); proceedToNextTrial(); return; }
+  let isCorrect = currentRule===1 ? (res===currentPair.sameFormat) : (res===currentPair.sameMeaning);
+  totalAttempts++;
+  if(isCorrect) { totalCorrect++; consecutiveFailures=0; showFeedback(true,"Correct!"); } else { errorCount++; consecutiveFailures++; showFeedback(false,"Incorrect!"); }
+  addHistory(currentPair, isCorrect, res);
+  if(isProgressiveMode && consecutiveFailures>=3) {
+    if(currentLevel>1) {
+      currentLevel--; presentationTime=levelTimes[currentLevel]; showLevelChangeMessage(`Too many failures. Dropping to level ${currentLevel}`);
+      if(currentLevel<sessionLevelLow) sessionLevelLow=currentLevel; recordProgressForToday({final:currentLevel, high:sessionLevelHigh, low:sessionLevelLow});
+    } consecutiveFailures=0;
+  }
+  setTimeout(() => proceedToNextTrial(), 1000);
+}
+
+function showLevelChangeMessage(msg) {
+  const el=document.createElement('div'); el.textContent=msg;
+  Object.assign(el.style, { position:'fixed', top:'50%', left:'50%', transform:'translate(-50%, -50%)', padding:'20px', backgroundColor:'#cc2929', color:'white', borderRadius:'10px', fontWeight:'bold', zIndex:'9999' });
+  document.body.appendChild(el); setTimeout(() => document.body.removeChild(el), 2000);
+}
+
+function proceedToNextTrial() { trialCount++; if(trialCount>=32) completedSession(); else showNextRule(); }
+
+function completedSession() {
+  if(isProgressiveMode) {
+    if(errorCount<=3 && currentLevel<10) {
+      currentLevel++; presentationTime=levelTimes[currentLevel]; showLevelChangeMessage(`Great job! Advancing to level ${currentLevel}`);
+      if(currentLevel>sessionLevelHigh) sessionLevelHigh=currentLevel; recordProgressForToday({final:currentLevel, high:sessionLevelHigh, low:sessionLevelLow});
+    } lastRecordedLevel=currentLevel; lastRecordedLevels[modeType]=currentLevel; saveToStorage();
+  }
+  document.getElementById('taskScreen').style.display='none'; document.getElementById('sessionCompleteScreen').style.display='flex';
+  document.getElementById('sessionCorrectCount').textContent=totalCorrect; document.getElementById('sessionAccuracy').textContent=`${Math.round((totalCorrect/32)*100)}%`;
+  document.getElementById('sessionFinalLevel').textContent=currentLevel; recordProgressForToday({final:currentLevel, high:sessionLevelHigh, low:sessionLevelLow});
+}
+
+function getTodayKey() { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function readProgress() { try { return JSON.parse(localStorage.getItem('posnerProgress')) || {}; } catch { return {}; } }
+function writeProgress(obj) { localStorage.setItem('posnerProgress', JSON.stringify(obj)); }
+function recordProgressForToday(entry) { const p=readProgress(), k=getTodayKey(); if(!p[k]) p[k]=[]; p[k].push({...entry, ts:Date.now(), mode:modeType}); writeProgress(p); }
+
+function aggregateDaily(prog) {
+  const d=Object.keys(prog).sort(), f=(document.getElementById('progressModeFilter')?.value)||'all', rows=[];
+  for(const k of d) {
+    let items=prog[k]||[]; if(f!=='all') items=items.filter(i => i.mode===f); if(!items.length) continue;
+    let high=-Infinity, low=Infinity, final=null, last=-Infinity;
+    for(const i of items) { if(i.high>high) high=i.high; if(i.low<low) low=i.low; if(i.ts>last) { last=i.ts; final=i.final; } }
+    rows.push({ date:k, final, high:high===-Infinity?null:high, low:low===Infinity?null:low });
+  } return rows;
+}
+
+function showProgressScreen() { hideAllScreens(); document.getElementById('progressScreen').style.display='flex'; renderProgressChart(); }
+
+function renderProgressChart() {
+  const cv=document.getElementById('progressCanvas'), ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
+  const pad={l:40, r:10, t:20, b:30}, w=cv.width-pad.l-pad.r, h=cv.height-pad.t-pad.b, data=aggregateDaily(readProgress());
+  if(!data.length) { ctx.fillStyle='#403d3d'; ctx.font='14px Inter'; ctx.fillText('No data yet.', pad.l, pad.t+20); return; }
+  const yMin=1, yMax=10, xc=data.length, xP=i => xc<=1 ? pad.l+w/2 : pad.l+(i*(w/(xc-1))), yP=l => pad.t+(1-(l-yMin)/(yMax-yMin))*h;
+  ctx.strokeStyle='#e6dede'; ctx.lineWidth=1;
+  for(let l=yMin; l<=yMax; l++) { const y=yP(l); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l+w, y); ctx.stroke(); }
+  ctx.fillStyle='#403d3d'; ctx.font='12px Inter'; ctx.textAlign='right';
+  for(let l=yMin; l<=yMax; l++) ctx.fillText(l.toString(), pad.l-8, yP(l)+4);
+  ctx.textAlign='center'; data.forEach((d,i) => ctx.fillText(d.date.slice(5), xP(i), pad.t+h+18));
+  function draw(c,acc) {
+    ctx.strokeStyle=c; ctx.lineWidth=2; ctx.beginPath(); let s=false;
+    data.forEach((d,i) => { const v=acc(d); if(v==null) return; const x=xP(i), y=yP(v); if(!s) { ctx.moveTo(x,y); s=true; } else ctx.lineTo(x,y); });
+    ctx.stroke(); ctx.fillStyle=c;
+    data.forEach((d,i) => { const v=acc(d); if(v==null) return; ctx.beginPath(); ctx.arc(xP(i), yP(v), 3, 0, Math.PI*2); ctx.fill(); });
+  }
+  draw('#cc2929', d=>d.final); draw('#2d7a2d', d=>d.high); draw('#1f4f8a', d=>d.low);
+}
+
+function bindProgressFilter() { const f=document.getElementById('progressModeFilter'); if(f && !f._bound) { f.addEventListener('change', renderProgressChart); f._bound=true; } }
+bindProgressFilter();
+const vp=document.getElementById('viewProgress'); if(vp) vp.addEventListener('click', bindProgressFilter);
+
+function showFeedback(c,m) {
+  const f=document.getElementById('feedbackMessage'); f.textContent=m; f.className = c ? 'correct-feedback' : 'incorrect-feedback';
+  f.style.display='block'; setTimeout(() => f.style.display='none', 1000);
+}
+
+function addHistory(p,c,r) {
+  sessionHistory.push({level:currentLevel, trial:trialCount+1, rule:currentRule, pair:p, isCorrect:c, response:r});
+  const el=document.createElement('div'); el.className=`history-item ${c?'correct':'incorrect'}`;
+  el.innerHTML=`<div style="flex:1;">
+    <span style="color:#262424;font-weight:700;">Trial ${trialCount+1}: ${currentRule===1?'Physical Property':'Meaning'} (Level ${currentLevel})</span>
+    <div style="margin-top:5px;"><span style="color:#403d3d;">Stimulus: ${p.item1.value}-${p.item2.value}</span></div>
+    <div style="margin-top:5px;"><span style="color:#403d3d;">Correct: ${currentRule===1?(p.sameFormat?'Same (J)':'Different (F)'):(p.sameMeaning?'Same (J)':'Different (F)')}</span></div>
+    <div style="margin-top:5px;"><span style="color:#403d3d;">Your answer: ${r===null?'Timeout':(r===true?'Same (J)':'Different (F)')}</span></div>
+  </div><div style="display:flex;align-items:center;margin-left:10px;">${c?'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="green" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>':'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="red" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'}</div>`;
+  document.getElementById('historyContainer').prepend(el);
+  ['currentErrors','currentConsecutiveFailures'].forEach(id => { const x=document.getElementById(id); if(x) x.textContent = id==='currentErrors'?errorCount:consecutiveFailures; });
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+  const m=document.getElementById('versionNoticeModal'), c=document.getElementById('closeVersionNotice');
+  if(m && c) { m.classList.remove('hidden'); c.addEventListener('click', () => m.classList.add('hidden')); const o=m.querySelector('.modal-overlay'); if(o) o.addEventListener('click', e=>e.stopPropagation()); }
+});
+</script>
+    <script type="application/json">
+    
+    </script>
+  </body>
+</html>
